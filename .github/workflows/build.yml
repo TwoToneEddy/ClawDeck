@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [main]
+    branches: [main, 'fix/**', 'feat/**', 'ci/**', 'test/**']   # branches other than main publish only in a fork (sideload)
     tags: ['v*']
   pull_request:
 permissions:
@@ -94,8 +94,9 @@ jobs:
           prerelease: ${{ contains(github.ref_name, '-') }}
           body_path: docs/releases/${{ github.ref_name }}.md
   sideload:
-    # the only job with write access, and only for pushes to main: no pull-request code ever runs with it
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # the only job with write access, and only for pushes: no pull-request code ever runs with it. Here only main;
+    # in a fork any pushed branch, so a fork can sideload its own build (CONTRIBUTING.md "Testing a branch from your fork")
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.repository != 'IHulkSmashI/ClawDeck')
     needs: plugin
     runs-on: ubuntu-latest
     permissions:
@@ -108,12 +109,12 @@ jobs:
         run: |
           set -e
           sha=$(git rev-parse --short HEAD)
-          git config user.name IHulkSmashI
-          git config user.email 227083792+IHulkSmashI@users.noreply.github.com
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
           git checkout --orphan sideload-new
           git rm -rfq --cached . && rm -rf out dist node_modules
           git add -f ClawDeck.zip
-          echo "ClawDeck.zip built from main @ $sha, $(date -u +%FT%TZ)" > BUILD.txt
+          echo "ClawDeck.zip built from ${{ github.repository }} ${{ github.ref_name }} @ $sha, $(date -u +%FT%TZ)" > BUILD.txt
           git add BUILD.txt
-          git commit -qm "sideload: main @ $sha"
+          git commit -qm "sideload: ${{ github.ref_name }} @ $sha"
           git push -f origin sideload-new:sideload
