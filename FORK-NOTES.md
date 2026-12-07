@@ -16,9 +16,12 @@ My fork has three kinds of branch, each with one job:
 
 `test/xmx` is disposable. If it gets messy, I delete it and rebuild it from `main`.
 
-Right now it has:
-- `fix/xmx-xess2-ge-proton`: my PR #233 (XeSS search depth + GE-Proton 11 System32 shim)
+Right now it has (rebuilt 2026-12-07):
+- upstream `main`
 - `ci/fork-sideload`: lets my fork build any branch and install it on my device (see below). Not part of any PR.
+
+Done and merged upstream (on 2026-12-04, via #234, so their branches are deleted): my PR #233 (XeSS search depth + GE-Proton 11
+System32 shim), and chris-hmmr's #229 (XMX package 20261120) and #230 (driver store merge).
 
 ## Day-to-day commands
 
@@ -59,7 +62,7 @@ git push origin test/xmx
 git checkout main && git pull upstream main && git push origin main
 git branch -D test/xmx
 git checkout -b test/xmx
-git merge fix/xmx-xess2-ge-proton ci/fork-sideload   # plus whatever else is still unmerged
+git merge ci/fork-sideload   # plus any of my fix/... branches or others' PRs still unmerged
 git push -f origin test/xmx    # force is fine here: it's my throwaway branch, never main
 ```
 
@@ -96,7 +99,7 @@ curl -fsSL https://raw.githubusercontent.com/TwoToneEddy/ClawDeck/test/xmx/tools
 What it does:
 - downloads `ClawDeck.zip` from my fork's `sideload` branch
 - prints `from TwoToneEddy/ClawDeck (sideload)` and the `BUILD.txt` line, e.g.
-  `ClawDeck.zip built from TwoToneEddy/ClawDeck test/xmx @ 3f70f37, ...`
+  `ClawDeck.zip built from TwoToneEddy/ClawDeck test/xmx @ 3b70579, ...`
   **Check that line says `test/xmx` and the commit I expect.**
 - asks for my sudo password once, replaces the plugin and restarts Decky
 
