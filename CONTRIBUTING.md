@@ -74,6 +74,28 @@ Dependabot keeps the build's own dependencies current.
 3. Test on hardware if you can, and say in the PR what you tested on (model, OS build, kernel).
 4. Open the PR. CI builds the zip, so you can sideload the exact build to test it.
 
+### Testing a branch from your fork
+
+In a fork, CI publishes every pushed `main`, `fix/**`, `feat/**`, `ci/**` or `test/**` branch to the fork's own
+`sideload` branch (upstream publishes only `main`), and the install script takes the fork's name. Once per fork:
+turn on Actions (the fork's Actions tab), and give the token you push with the **Workflows** permission.
+
+Keep the branch you'll open the PR from clean, and test on a throwaway branch that merges it with whatever your fork
+needs on top:
+
+1. `fix/my-change`: your change only, branched from upstream `main`. This is the PR.
+2. `test/my-change`: branched from upstream `main`, with `fix/my-change` merged in (plus anything else you want on the
+   Claw). Push it; CI builds it in a few minutes (the fork's Actions tab).
+3. On the Claw, in Konsole:
+   ```
+   curl -fsSL https://raw.githubusercontent.com/<you>/ClawDeck/test/my-change/tools/update-from-main.sh | CLAWDECK_REPO=<you>/ClawDeck bash
+   ```
+   It prints which repository and build it installed.
+4. A fix after testing goes on `fix/my-change`; merge it into `test/my-change` again and push.
+5. Open the PR from `fix/my-change`, and delete `test/my-change` when it's merged.
+
+The newest push of any of those branches wins the fork's `sideload` branch, so test one at a time.
+
 ## Support the work
 
 [ko-fi.com/gamervault](https://ko-fi.com/gamervault). Never a paywall, never a nag; the plugin stays free.

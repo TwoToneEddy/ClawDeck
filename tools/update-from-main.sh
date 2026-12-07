@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
 # Install the latest main build of ClawDeck on this Claw (Decky plugin dir), from the sideload branch CI publishes.
 # Usage: bash update-from-main.sh   (asks for sudo once; restarts Decky Loader)
+# A fork's build: CLAWDECK_REPO=<owner>/ClawDeck bash update-from-main.sh (its CI publishes the sideload branch too,
+# see CONTRIBUTING.md "Testing a branch from your fork"); CLAWDECK_SIDELOAD names another branch.
 set -euo pipefail
+REPO=${CLAWDECK_REPO:-IHulkSmashI/ClawDeck}
+BRANCH=${CLAWDECK_SIDELOAD:-sideload}
 # the sideload branch's newest commit, so GitHub's raw cache (up to 5 minutes) can't hand out the build before it;
 # the branch name if GitHub's API can't be reached
-SHA=$(curl -fsSL https://api.github.com/repos/IHulkSmashI/ClawDeck/commits/sideload 2>/dev/null | sed -n 's/^  "sha": "\([0-9a-f]\{40\}\)".*/\1/p' | head -1)
-URL=https://raw.githubusercontent.com/IHulkSmashI/ClawDeck/${SHA:-sideload}
+SHA=$(curl -fsSL https://api.github.com/repos/$REPO/commits/$BRANCH 2>/dev/null | sed -n 's/^  "sha": "\([0-9a-f]\{40\}\)".*/\1/p' | head -1)
+URL=https://raw.githubusercontent.com/$REPO/${SHA:-$BRANCH}
 DEST=${DECKY_PLUGINS:-$HOME/homebrew/plugins}
 tmp=$(mktemp -d)
 curl -fsSL "$URL/ClawDeck.zip" -o "$tmp/ClawDeck.zip"
+echo "from $REPO ($BRANCH)"
 curl -fsSL "$URL/BUILD.txt" || true
 echo
 # unpack first, swap after: a broken download must not leave the user without a plugin
